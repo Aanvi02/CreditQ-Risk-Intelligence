@@ -1,0 +1,46 @@
+{
+  "sample_size": 500,
+  "features": [
+    {
+      "feature": "num__loan_percent_income",
+      "importance": 0.7250575423240662
+    },
+    {
+      "feature": "num__person_income",
+      "importance": 0.6653735637664795
+    },
+    {
+      "feature": "num__loan_int_rate",
+      "importance": 0.5005324482917786
+    },
+    {
+      "feature": "cat__person_home_ownership_RENT",
+      "importance": 0.2908264994621277
+    },
+    {
+      "feature": "cat__person_home_ownership_OWN",
+      "importance": 0.2864723205566406
+    },
+    {
+      "feature": "cat__loan_intent_VENTURE",
+      "importance": 0.25424104928970337
+    },
+    {
+      "feature": "cat__loan_grade_D",
+      "importance": 0.23213765025138855
+    },
+    {
+      "feature": "cat__loan_grade_A",
+      "importance": 0.19299209117889404
+    },
+    {
+      "feature": "cat__loan_intent_HOMEIMPROVEMENT",
+      "importance": 0.15548475086688995
+    },
+    {
+      "feature": "cat__loan_intent_DEBTCONSOLIDATION",
+      "importance": 0.0986744612455368
+    }
+  ],
+  "unit": "Mean absolute SHAP value in log-odds"
+}

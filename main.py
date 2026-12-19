@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent
 MODEL_DIR = ROOT / "models" / "candidate"
 
 STATIC_DIR = ROOT / "static"
+
 STATIC_DIR.mkdir(exist_ok=True)
 
 app = FastAPI(
@@ -68,16 +69,24 @@ class CreditInput(BaseModel):
         allow_inf_nan=False
     )
 
-    person_age: int = Field(ge=18, le=100)
+    person_age: int = Field(
+        ge=18,
+        le=100
+    )
 
     person_income: float = Field(gt=0)
 
     person_home_ownership: Literal[
-        "RENT", "OWN", "MORTGAGE", "OTHER"
+        "RENT",
+        "OWN",
+        "MORTGAGE",
+        "OTHER"
     ]
 
     person_emp_length: float | None = Field(
-        default=None, ge=0, le=60
+        default=None,
+        ge=0,
+        le=60
     )
 
     loan_intent: Literal[
@@ -90,18 +99,31 @@ class CreditInput(BaseModel):
     ]
 
     loan_grade: Literal[
-        "A", "B", "C", "D", "E", "F", "G"
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
     ]
 
     loan_amnt: float = Field(gt=0)
 
     loan_int_rate: float | None = Field(
-        default=None, ge=0, le=100
+        default=None,
+        ge=0,
+        le=100
     )
 
-    cb_person_default_on_file: Literal["Y", "N"]
+    cb_person_default_on_file: Literal[
+        "Y",
+        "N"
+    ]
 
-    cb_person_cred_hist_length: int = Field(ge=0)
+    cb_person_cred_hist_length: int = Field(
+        ge=0
+    )
 
 
 @app.get("/")
@@ -110,6 +132,7 @@ def home():
     index = STATIC_DIR / "index.html"
 
     if index.exists():
+
         return FileResponse(index)
 
     return {
@@ -150,6 +173,7 @@ def predict(data: CreditInput):
         data.person_emp_length is not None
         and data.person_emp_length > data.person_age
     ):
+
         raise HTTPException(
             status_code=422,
             detail="Employment length cannot exceed age"
@@ -227,7 +251,7 @@ def predict(data: CreditInput):
     ]
 
     explanations.sort(
-        key=lambda x: abs(x["contribution"]),
+        key=lambda item: abs(item["contribution"]),
         reverse=True
     )
 
@@ -250,13 +274,35 @@ def predict(data: CreditInput):
 @lru_cache(maxsize=1)
 def calculate_global_importance():
 
+    data_path = ROOT / "credit_risk_dataset.csv"
+
+    report_path = MODEL_DIR / "global_importance.json"
+
+    if not data_path.exists():
+
+        if not report_path.exists():
+
+            raise HTTPException(
+                status_code=503,
+                detail="Global importance report unavailable"
+            )
+
+        with open(
+            report_path,
+            encoding="utf-8"
+        ) as file:
+
+            return json.load(file)
+
     preprocessor, model = load_model()
 
     df = pd.read_csv(
-        ROOT / "credit_risk_dataset.csv"
+        data_path
     ).drop_duplicates()
 
-    df = df[df["person_income"] > 0].copy()
+    df = df[
+        df["person_income"] > 0
+    ].copy()
 
     df["loan_percent_income"] = (
         df["loan_amnt"] / df["person_income"]
