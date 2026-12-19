@@ -13,3 +13,5 @@ __pycache__/
 credit_risk_dataset.csv
 Credit_Risk.ipynb
 static_backup/
+!models/candidate/creditq_xgboost.ubj
+!models/candidate/preprocessor.joblib
