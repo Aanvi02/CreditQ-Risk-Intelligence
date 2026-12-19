@@ -4,6 +4,21 @@
 
 An end-to-end explainable machine learning application for credit risk classification, combining predictive modeling, feature-level interpretability, reproducible evaluation and interactive risk analytics.
 
+
+## Application Screenshots
+
+### Risk Assessment
+
+![CreditQ Risk Assessment](screenshots/risk-assessment.png)
+
+### Model Performance Analytics
+
+![CreditQ Model Analytics](screenshots/model-analytics.png)
+
+### Explainable AI — Global Feature Importance
+
+![CreditQ TreeSHAP Explainability](screenshots/explainability.png)
+
 ## Key Features
 
 - XGBoost-based credit risk classification
