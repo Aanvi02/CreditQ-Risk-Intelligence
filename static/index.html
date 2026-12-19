@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b40">
+  <title>CreditQ — Credit Risk Analytics</title>
+  <script>try{var t=localStorage.getItem("creditq-theme");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/script.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>CreditQ<span class="brand-sub">RISK ANALYTICS</span></span></a>
+    <nav aria-label="Main navigation">
+      <span class="nav-label">WORKSPACE</span>
+      <button class="nav-link" data-page="overview"><span class="nav-icon" aria-hidden="true">▦</span> Overview</button>
+      <button class="nav-link active" data-page="assessment" aria-current="page"><span class="nav-icon" aria-hidden="true">◫</span> Risk assessment</button>
+      <button class="nav-link" data-page="explainability"><span class="nav-icon" aria-hidden="true">≋</span> Explainability</button>
+      <button class="nav-link" data-page="analytics"><span class="nav-icon" aria-hidden="true">▥</span> Model analytics</button>
+      <button class="nav-link" data-page="simulator"><span class="nav-icon" aria-hidden="true">↔</span> Scenario simulator</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="sidebar-status"><span class="status-dot" id="connection-dot"></span><div><strong id="connection-label">Connecting…</strong><small>FastAPI · XGBoost</small></div></div><a class="api-link" href="/docs" target="_blank" rel="noopener">API documentation <span aria-hidden="true">↗</span></a><p>Educational prototype<br>Not for lending decisions.</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">CreditQ <span>/</span> <strong id="breadcrumb">Risk assessment</strong></div><div class="topbar-right"><span class="environment"><span></span> Demo workspace</span><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
+    <main>
+      <section id="page-assessment" class="page">
+        <div class="page-heading"><div><h1>Credit risk assessment</h1><p>Explore model predictions and understand the features behind them.</p></div><button type="button" class="button secondary" id="example-btn">Load sample</button></div>
+        <div class="kpi-grid compact">
+          <article class="kpi"><span>Inference model</span><strong>XGBoost</strong><small>Gradient-boosted trees</small></article>
+          <article class="kpi"><span>Explanation method</span><strong>TreeSHAP</strong><small>Feature contributions</small></article>
+          <article class="kpi"><span>Prediction threshold</span><strong id="threshold-kpi">—</strong><small id="threshold-caption">Returned on inference</small></article>
+        </div>
+        <div class="assessment-grid">
+          <article class="panel form-panel">
+            <header class="panel-head"><div><h2>Applicant & loan details</h2><p>Use synthetic values to test the model.</p></div></header>
+            <form id="assessment-form">
+              <fieldset><legend>Applicant profile</legend><div class="fields">
+              <label>Age <span>years</span><input name="person_age" type="number" min="18" max="100" step="1" required value="30"></label>
+              <label>Annual income <span>dataset units</span><input name="person_income" type="number" min="0.01" step="any" required value="60000"></label>
+              <label>Home ownership<select name="person_home_ownership" required><option value="RENT">Rent</option><option value="OWN">Own</option><option value="MORTGAGE">Mortgage</option><option value="OTHER">Other</option></select></label>
+              <label>Employment length <span>years</span><input name="person_emp_length" type="number" min="0" max="60" step="any" value="5"></label>
+              </div></fieldset>
+              <fieldset><legend>Loan details</legend><div class="fields">
+              <label>Loan amount <span>dataset units</span><input name="loan_amnt" type="number" min="0.01" step="any" required value="10000"></label>
+              <label>Interest rate <span>%</span><input name="loan_int_rate" type="number" min="0" max="100" step="any" value="12.5"></label>
+              <label>Loan purpose<select name="loan_intent"><option value="PERSONAL">Personal</option><option value="EDUCATION" selected>Education</option><option value="MEDICAL">Medical</option><option value="VENTURE">Venture</option><option value="HOMEIMPROVEMENT">Home improvement</option><option value="DEBTCONSOLIDATION">Debt consolidation</option></select></label>
+              <label>Loan grade<select name="loan_grade"><option>A</option><option selected>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></label>
+              </div></fieldset>
+              <fieldset><legend>Credit history</legend><div class="fields">
+              <label>Previous default<select name="cb_person_default_on_file"><option value="N">No</option><option value="Y">Yes</option></select></label>
+              <label>Credit history length <span>years</span><input name="cb_person_cred_hist_length" type="number" min="0" step="1" required value="6"></label>
+              </div></fieldset>
+              <div class="form-foot"><p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button class="button primary" id="analyze-btn" type="submit">Analyze risk <span aria-hidden="true">→</span></button><button class="button secondary" id="reset-btn" type="button">Reset</button></div><small>Missing employment length or interest rate may be left blank.</small></div>
+            </form>
+          </article>
+          <div class="result-stack">
+            <article class="panel result-panel">
+              <header class="panel-head"><div><h2>Assessment result</h2><p>Model output, not a lending recommendation</p></div></header>
+              <div id="prediction-empty" class="empty"><span class="empty-icon" aria-hidden="true">↗</span><strong>Ready to analyze</strong><p>Submit the sample or enter synthetic applicant details to see the predicted class and probability.</p></div>
+              <div id="prediction-result" hidden aria-live="polite">
+                <div class="result-top"><span id="class-badge" class="tag">—</span><span class="muted" id="calibration-label">—</span></div>
+                <p class="result-label">Estimated class 1 probability</p>
+                <div class="gauge">
+                  <svg viewBox="0 0 200 115" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="gauge-grad" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#188c83"/>
+                        <stop offset="1" stop-color="#d87962"/>
+                      </linearGradient>
+                    </defs>
+                    <path class="gauge-track" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"/>
+                    <path class="gauge-fill" id="gauge-fill" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"/>
+                    <g id="gauge-threshold"><line x1="10" y1="100" x2="30" y2="100"/></g>
+                  </svg>
+                  <div class="gauge-center"><div class="result-value" id="probability-value">—</div></div>
+                </div>
+                <div class="risk-level"><span id="risk-pill" class="risk-pill low">Low risk zone</span></div>
+                <div class="track-labels"><span>0%</span><span id="threshold-result">Threshold —</span><span>100%</span></div>
+                <div class="result-details"><div><span>Predicted class</span><strong id="predicted-class">—</strong></div><div><span>Model</span><strong id="prediction-model">—</strong></div></div>
+                <p class="note" id="prediction-note"></p>
+                <button type="button" class="button secondary small" id="try-scenario">Compare a scenario →</button>
+              </div>
+            </article>
+            <article class="panel drivers-panel">
+              <header class="panel-head"><div><h2>Prediction drivers</h2><p>Largest individual TreeSHAP contributions</p></div></header>
+              <div id="drivers-empty" class="empty small-empty"><strong>No prediction yet</strong><p>Feature contributions will appear after an assessment.</p></div>
+              <div id="drivers-skeleton" hidden aria-hidden="true"></div>
+              <div id="drivers-result" hidden><div class="chart-legend"><span><i class="legend-negative"></i> Decreases class 1 log-odds</span><span><i class="legend-positive"></i> Increases class 1 log-odds</span></div><div id="local-chart" class="local-chart"></div><p class="note">Contributions explain the model's raw output, not changes in probability or causal effects.</p></div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="page-overview" class="page" hidden>
+        <div class="page-heading"><div><h1>Overview</h1><p>Explore the credit-risk model, its explanations and its evaluation status.</p></div><button class="button primary" data-go="assessment">New assessment →</button></div>
+        <div class="kpi-grid"><article class="kpi"><span>Model</span><strong>XGBoost</strong><small>Classification</small></article><article class="kpi"><span>Original dataset</span><strong>32,581</strong><small>Rows before preprocessing</small></article><article class="kpi"><span>API connection</span><strong id="overview-status">Checking…</strong><small>Local backend</small></article></div>
+        <article class="panel overview-panel"><h2>Explore CreditQ</h2><p class="muted">Each workspace addresses a different part of the model workflow.</p><div class="module-grid"><button class="module" data-go="assessment"><strong>Risk assessment</strong><p>Submit a synthetic example and inspect the prediction.</p><b>Open assessment →</b></button><button class="module" data-go="explainability"><strong>Explainability</strong><p>Explore global and individual feature contributions.</p><b>View explanations →</b></button><button class="module" data-go="analytics"><strong>Model analytics</strong><p>Inspect recorded evaluation metrics when available.</p><b>View performance →</b></button><button class="module" data-go="simulator"><strong>Scenario simulator</strong><p>Compare two synthetic inputs using the same model.</p><b>Compare scenarios →</b></button></div></article>
+        <article class="panel"><h2>How the model works</h2><div class="pipeline"><div><b>01</b><strong>Input</strong><small>Applicant and loan attributes</small></div><div><b>02</b><strong>Preprocessing</strong><small>Fitted feature transformations</small></div><div><b>03</b><strong>Prediction</strong><small>XGBoost classification</small></div><div><b>04</b><strong>Explanation</strong><small>TreeSHAP log-odds contributions</small></div></div></article>
+      </section>
+      <section id="page-explainability" class="page" hidden>
+        <div class="page-heading"><div><h1>Explainability</h1><p>Understand the features that influence model outputs.</p></div><button class="button secondary" id="refresh-global">Refresh importance</button></div>
+        <article class="panel"><header class="panel-head"><div><h2>Global feature importance</h2><p id="global-description" role="status">Requesting model explanations…</p></div><span class="tag neutral">TreeSHAP</span></header><div id="global-chart" class="global-chart"></div><p class="note">Mean absolute SHAP values show influence magnitude across a reference sample, not causal importance.</p></article>
+        <article class="panel"><h2>Latest assessment</h2><div id="latest-drivers"><p class="muted">Run an assessment to see its local explanations.</p></div><button class="button secondary small" data-go="assessment">Open assessment →</button></article>
+      </section>
+      <section id="page-analytics" class="page analytics-page" hidden>
+
+        <div class="page-heading analytics-heading">
+
+          <div>
+            <h1>Model Performance</h1>
+
+            <p>
+              Compare classifiers, evaluate predictions and
+              understand decision thresholds.
+            </p>
+          </div>
+
+          <button
+            class="button secondary"
+            id="refresh-metrics"
+          >
+            Refresh Results
+          </button>
+
+        </div>
+
+        <p id="metrics-status" class="analytics-status" role="status">
+          Loading evaluation report...
+        </p>
+
+        <div id="metrics-grid" class="analytics-dashboard"></div>
+
+      </section>
+      <section id="page-simulator" class="page" hidden>
+        <div class="page-heading"><div><h1>Scenario simulator</h1><p>Compare predictions for hypothetical changes to two model inputs.</p></div><button class="button secondary" data-go="assessment">Edit base assessment</button></div>
+        <div class="assessment-grid">
+          <article class="panel"><h2>Scenario inputs</h2><p class="muted">The baseline is your latest successful assessment. Other input values are held fixed.</p><div id="sim-baseline" class="simulation-baseline">Run a risk assessment first.</div><form id="sim-form"><div class="fields"><label>Alternative annual income <span>dataset units</span><input id="sim-income" type="number" min="0.01" step="any" required disabled></label><label>Alternative loan amount <span>dataset units</span><input id="sim-loan" type="number" min="0.01" step="any" required disabled></label></div><p id="sim-error" class="error" role="alert" hidden></p><button class="button primary" type="submit" id="sim-submit" disabled>Compare predictions →</button></form><p class="note">This sensitivity analysis is not financial advice. It does not determine eligibility or establish causality.</p></article>
+          <article class="panel"><h2>Scenario comparison</h2><div id="sim-output" aria-live="polite" class="empty"><strong>No comparison yet</strong><p>After an assessment, adjust the two inputs and compare.</p></div></article>
+        </div>
+      </section>
+      <footer>CreditQ <span>·</span> Educational machine learning prototype <span>·</span> Synthetic examples only</footer>
+    </main>
+  </div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+</body>
+</html>

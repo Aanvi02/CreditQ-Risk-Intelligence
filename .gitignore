@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.env
+.env.*
+*.pkl
+*.joblib
+*.ubj
+credit_risk_dataset.csv
+Credit_Risk.ipynb
+static_backup/
